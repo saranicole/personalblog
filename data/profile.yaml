@@ -37,4 +37,4 @@ github:
   user: saranicole
   include_forks: false     # forks are labelled as forks in the AI's context
   exclude: []             # repo names to leave out
-  since: 0                # leave out repos last updated before this year, e.g. 2020 (0 = keep all)
+  since: 2020                # leave out repos last updated before this year, e.g. 2020 (0 = keep all)
