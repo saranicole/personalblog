@@ -209,3 +209,20 @@ is done and the second import has finished. Once it is cancelled:
   `_autodiscover._tcp`, `ftp`, `cpanel`). Nothing should point at `162.241.224.146` any more.
 - If the **domain registration** is also at Bluehost, keep paying for that (or transfer it to
   Cloudflare Registrar) — the hosting plan and the domain are billed separately.
+
+## 10. Redirect sarastreeter.com to sarajarjoura.com
+
+`sarastreeter.com` (registered at GoDaddy, DNS at Bluehost as of 2026-12-09) should send every URL to
+the same path on `sarajarjoura.com`. Post slugs did not change, so old links keep working.
+
+1. Cloudflare → **Add a domain** → `sarastreeter.com` → Free plan.
+2. DNS: delete the imported A records to `162.241.224.146`; add `AAAA @ 100::` and `AAAA www 100::`,
+   both **Proxied**. (`100::` is a placeholder; Cloudflare answers the requests itself.)
+3. **Rules → Redirect Rules → Create rule**: when *Hostname* is in `sarastreeter.com`,
+   `www.sarastreeter.com`, dynamic redirect to
+   `concat("https://sarajarjoura.com", http.request.uri.path)`, **301**, preserve query string.
+4. Email: if `@sarastreeter.com` is used, enable Email Routing and forward to Gmail. If not, delete
+   the MX and add `TXT @ "v=spf1 -all"` and `TXT _dmarc "v=DMARC1; p=reject;"`.
+5. At GoDaddy, switch nameservers to the two Cloudflare assigns.
+6. Check: `curl -I https://sarastreeter.com/two-months-in/` returns `301` to
+   `https://sarajarjoura.com/two-months-in/`.
