@@ -72,6 +72,11 @@
     });
     return out;
   }
+  // Easter egg: search "dysentery" or "oregon".
+  function egg(id) {
+    return '<a class="egg" role="option" id="' + id + '" href="https://github.com/jsettlem/oregon-trail-randomizer-rewrite" rel="noopener">' +
+      "You have died of dysentery.<small>🐂 Ford the river: play the Oregon Trail randomizer →</small></a>";
+  }
   function score(it, terms) {
     var s = 0, title = it.title.toLowerCase(), tags = it.tags.join(" ").toLowerCase(),
         body = (it.summary + " " + it.content).toLowerCase();
@@ -111,6 +116,7 @@
           "<small>" + esc(h.it.date) + "</small></a>";
       }).join("");
       if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”</div>';
+      if (/dysentery|oregon/.test(q)) html = egg("pr-egg") + html;
       html += '<div class="hint">↵ ' + (hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
         " · ↑↓ navigate · esc close</div>";
       box.innerHTML = html;

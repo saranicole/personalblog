@@ -320,3 +320,14 @@ code, kbd, pre { font-family: var(--font-mono); font-size: .88em; }
 /* ---------- 404 ---------- */
 .notfound { padding: 6rem 0; text-align: center; }
 .notfound pre { display: inline-block; text-align: left; background: var(--code-bg); border: 1px solid var(--border); padding: 1rem 1.25rem; border-radius: var(--radius); }
+
+/* ---------- easter egg ---------- */
+a.egg, .prompt-results a.egg {
+  display: block; text-decoration: none; padding: .8rem 1rem; border-radius: 8px;
+  background: #000; color: #33ff66; border: 2px solid #33ff66;
+  font: 600 1rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .04em;
+  text-shadow: 0 0 6px #33ff6688;
+}
+a.egg small { display: block; margin-top: .35rem; font-size: .75rem; color: #b6ffc8; text-transform: none; letter-spacing: 0; text-shadow: none; }
+a.egg:hover, .prompt-results a.egg[aria-selected="true"] { background: #001a08; color: #66ff8c; }
+.prompt-results a.egg { margin-bottom: .3rem; }
