@@ -24,8 +24,8 @@ links:
     url: https://github.com/saranicole
   - name: Email
     url: mailto:sara@sarajarjoura.com
-  # - name: LinkedIn
-  #   url: https://www.linkedin.com/in/<you>
+  - name: LinkedIn
+    url: https://www.linkedin.com/in/sarastreeter
   # - name: Mastodon
   #   url: https://<instance>/@<you>
   # - name: Bluesky
@@ -35,5 +35,6 @@ links:
 # (tools/fetch-github.mjs, run by the GitHub Actions workflow).
 github:
   user: saranicole
-  include_forks: true     # forks are labelled as forks in the AI's context
+  include_forks: false     # forks are labelled as forks in the AI's context
   exclude: []             # repo names to leave out
+  since: 0                # leave out repos last updated before this year, e.g. 2020 (0 = keep all)

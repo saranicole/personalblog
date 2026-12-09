@@ -34,8 +34,9 @@
 {{- end -}}
 {{- $gh := hugo.Data.profile.github | default dict -}}
 {{- $exclude := $gh.exclude | default slice -}}
+{{- $since := int ($gh.since | default 0) -}}
 {{- range hugo.Data.github -}}
-  {{- if and (not (in $exclude .name)) (or (not .fork) $gh.include_forks) -}}
+  {{- if and (not (in $exclude .name)) (or (not .fork) $gh.include_forks) (ge (int (substr .updated 0 4)) $since) -}}
     {{- $desc := printf "GitHub repository%s. Language: %s. Last updated %s. %s %s" (cond .fork " (a fork of someone else's project)" "") (.language | default "n/a") .updated .description .readme -}}
     {{- $items = $items | append (dict "type" "project" "title" (printf "GitHub: %s" .name) "url" .url "date" .updated
         "tags" (.topics | append "github" "project" (lower (.language | default ""))) "summary" .description "content" $desc) -}}
