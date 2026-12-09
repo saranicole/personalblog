@@ -124,9 +124,88 @@ Post URLs are unchanged (`https://sarajarjoura.com/<slug>/`), so links and searc
 - `/feed/` → `/index.xml` (301)
 - `/wp-login.php`, `/xmlrpc.php` → block (Security → WAF custom rule) to cut bot noise
 
-## 8. Retire WordPress
+## 8. Move email to Gmail (Cloudflare Email Routing + "Send mail as")
 
-Your mailbox lives on the Bluehost hosting account, not in DNS: **cancelling Bluehost hosting
-deletes your email**. After the switch, send a test message to `sara@sarajarjoura.com` from another
-account and reply to it, to check both directions. Keep the Bluehost hosting until the new site has been live for a while and email is confirmed to
-work through the Cloudflare DNS. If you later cancel Bluehost hosting, move email first.
+Goal: mail to `sara@sarajarjoura.com` lands in your Gmail inbox, and you can reply from Gmail as
+`sara@sarajarjoura.com`. Cloudflare Email Routing is free and only forwards incoming mail; Gmail does
+the sending. Your old mail is copied out of Bluehost before Bluehost goes away.
+
+Do the steps in this order. Until step 8.3, Bluehost keeps receiving your mail as it does today.
+
+### 8.1 Copy your existing mail into Gmail (while Bluehost still works)
+
+Gmail → ⚙️ **See all settings → Accounts and Import → Import mail and contacts**, and enter:
+
+- Email: `sara@sarajarjoura.com` and your Bluehost mailbox password
+- If asked for server details: IMAP server `mail.sarajarjoura.com`, port `993`, SSL on
+
+Tick "Add label to all imported mail" (for example `sarajarjoura.com`) so the old mail is easy to find.
+The import runs in the background and can take hours or days; you can carry on meanwhile.
+
+If Gmail no longer offers that import for your account, use Thunderbird instead: add both
+accounts over IMAP and drag the folders from the Bluehost account into the Gmail account.
+
+### 8.2 Move DNS to Cloudflare with Bluehost mail still in place
+
+Do step 4 above exactly as written, including the Bluehost mail table. Wait until Cloudflare shows the
+domain as **Active**. Email Routing can only be turned on for an active zone.
+
+### 8.3 Turn on Cloudflare Email Routing
+
+1. Cloudflare dashboard → `sarajarjoura.com` → **Email → Email Routing → Get started / Enable**.
+2. Cloudflare will want to replace the mail records. Let it **delete the old Bluehost records**:
+   the `MX` to `mail.sarajarjoura.com`, the old SPF `TXT`, and `default._domainkey`. It then adds its
+   own `MX` records (`route1/2/3.mx.cloudflare.net`), its SPF and its DKIM record.
+3. **Routing rules → Create address**: custom address `sara` → action *Send to an email* →
+   destination: your Gmail address. Cloudflare emails Gmail a verification link: click it.
+4. Optional: turn on the **Catch-all** rule → your Gmail, so `anything@sarajarjoura.com` also arrives.
+
+From now on new mail goes to Gmail. For a day or so, some senders may still deliver to Bluehost
+from their DNS cache; the final import in 8.6 picks those up.
+
+### 8.4 Let Gmail send as sara@sarajarjoura.com
+
+1. Your Google account must have **2-Step Verification** on. Then create an **app password** at
+   <https://myaccount.google.com/apppasswords> (name it "sarajarjoura send-as"). Copy the 16 characters.
+2. Gmail → ⚙️ **See all settings → Accounts and Import → Send mail as → Add another email address**:
+   - Name: `Sara Jarjoura`, Email: `sara@sarajarjoura.com`, tick **Treat as an alias**
+   - SMTP server `smtp.gmail.com`, port `587`, username: your full Gmail address,
+     password: the app password, **TLS**
+3. Gmail sends a confirmation code to `sara@sarajarjoura.com`. It arrives in your Gmail through the
+   rule from 8.3. Enter the code.
+4. Under **When replying to a message**, choose **Reply from the same address the message was sent
+   to**, so replies to `sara@sarajarjoura.com` go out from it automatically.
+
+### 8.5 Fix SPF and add DMARC
+
+Your mail now comes in through Cloudflare and goes out through Google. In Cloudflare DNS, edit the SPF
+`TXT` record on `@` that Email Routing created so it covers both (there must be only one SPF record):
+
+```
+v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all
+```
+
+Add a DMARC record so receivers can see a policy (keep it at `p=none`: mail sent through Gmail's
+servers is signed for gmail.com, so a stricter policy would send your own mail to spam):
+
+| Type | Name     | Content                                              |
+|------|----------|------------------------------------------------------|
+| TXT  | `_dmarc` | `v=DMARC1; p=none; rua=mailto:sara@sarajarjoura.com` |
+
+### 8.6 Test, then do a final sweep
+
+1. From a different account (a phone, a work address), send to `sara@sarajarjoura.com`. It should land
+   in Gmail.
+2. Reply from Gmail. The other account should see it from `sara@sarajarjoura.com`, not your Gmail
+   address. Check the spam folder there too.
+3. A few days later, run the import from 8.1 once more to catch anything that still reached Bluehost.
+
+## 9. Retire WordPress and Bluehost
+
+Your old mailbox lives on the Bluehost hosting account. Cancel Bluehost hosting **only after** step 8.6
+is done and the second import has finished. Once it is cancelled:
+
+- In Cloudflare DNS, delete the leftover Bluehost records (`mail`, `webmail`, `autodiscover`,
+  `_autodiscover._tcp`, `ftp`, `cpanel`). Nothing should point at `162.241.224.146` any more.
+- If the **domain registration** is also at Bluehost, keep paying for that (or transfer it to
+  Cloudflare Registrar) — the hosting plan and the domain are billed separately.
