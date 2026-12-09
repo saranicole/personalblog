@@ -1,7 +1,7 @@
 # Deploying to GitHub Pages behind Cloudflare
 
 The site is plain static HTML built by Hugo. GitHub Actions builds it on every push to `main` and
-publishes it to GitHub Pages; Cloudflare sits in front for DNS, TLS and caching.
+publishes it to GitHub Pages; Cloudflare sits in front for DNS, TLS and caching.  
 
 ```
 git push ──▶ GitHub Actions (hugo build) ──▶ GitHub Pages ◀── Cloudflare (DNS + CDN) ◀── visitors
