@@ -85,7 +85,9 @@ Once GitHub shows the certificate as issued and HTTPS works:
 1. Switch the `@` and `www` records to **Proxied** (orange cloud).
 2. **SSL/TLS → Overview → Full (strict)**.
 3. **SSL/TLS → Edge Certificates → Always Use HTTPS: On**.
-4. Optional niceties: **Speed → Optimization → Brotli**, **Caching → Tiered Cache**, and
+4. **Security → Settings → Email Address Obfuscation: On** (usually on by default). It only works
+   on proxied traffic, and hides the address in the site header from scrapers.
+5. Optional niceties: **Speed → Optimization → Brotli**, **Caching → Tiered Cache**, and
    **Web Analytics** (privacy-friendly, no cookie banner needed).
 
 If GitHub's certificate ever fails to renew behind the proxy (rare, but reported), the site will
