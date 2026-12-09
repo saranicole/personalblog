@@ -203,7 +203,22 @@
     askBtn.addEventListener("click", function () { ask(); input.focus(); });
   }
 
-  input.addEventListener("focus", load);
+  input.addEventListener("focus", function () { if (!autoFocused) load(); });
+
+  // On the home page, start with the cursor in the prompt so visitors can just
+  // type. Only with a mouse/trackpad (no surprise keyboard on phones), and not
+  // on posts, where a focused box would swallow the space and arrow keys used
+  // to scroll. The search index still loads only once they actually type.
+  var autoFocused = false;
+  var home = form.querySelector(".brand-home");
+  if (home && location.pathname === home.getAttribute("href") && !location.hash &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      (!document.activeElement || document.activeElement === document.body)) {
+    autoFocused = true;
+    input.focus({ preventScroll: true });
+    input.addEventListener("input", function () { autoFocused = false; }, { once: true });
+    input.addEventListener("blur", function () { autoFocused = false; }, { once: true });
+  }
   input.addEventListener("input", render);
   input.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1); }
