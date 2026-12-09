@@ -43,10 +43,32 @@ Today `sarajarjoura.com` uses **Bluehost** nameservers, the site is the WordPres
 working.
 
 1. Cloudflare dashboard → **Add a domain** → `sarajarjoura.com` → Free plan.
-2. Cloudflare scans the existing records. **Before switching nameservers, confirm these were imported:**
-   - `MX` → `mail.sarajarjoura.com`, plus the `mail` A record it points to (**DNS only / grey cloud**,
-     mail cannot be proxied)
-   - any `TXT` records for SPF / DKIM / DMARC, and `autodiscover`, `webmail`, `cpanel`, `ftp` records you still use
+2. Cloudflare scans the existing records. **Before switching nameservers, make the mail records
+   match this table exactly** (values from a lookup on 2026-12-09). Every one is **DNS only
+   (grey cloud)**: Cloudflare cannot proxy mail.
+
+   | Type  | Name                       | Content                                           | Notes |
+   |-------|----------------------------|---------------------------------------------------|-------|
+   | MX    | `@`                        | `mail.sarajarjoura.com` (priority 0)              | Where incoming mail goes |
+   | A     | `mail`                     | `162.241.224.146`                                 | The Bluehost mail server |
+   | TXT   | `@`                        | `v=spf1 mx include:websitewelcome.com ~all`       | SPF. Drop the old `a`: after the move `a` would mean GitHub's servers |
+   | TXT   | `default._domainkey`       | `v=DKIM1; k=rsa; p=MIIBIj…` (copy the whole value as imported) | DKIM signing key |
+   | A     | `autodiscover`             | `162.241.224.146`                                 | Mail app auto-setup |
+   | SRV   | `_autodiscover._tcp`       | `0 0 443 cpanelemaildiscovery.cpanel.net`          | Mail app auto-setup |
+   | A     | `webmail`                  | `162.241.224.146`                                 | **Change this.** Today it is a CNAME to `sarajarjoura.com`, which would send it to GitHub |
+   | A     | `ftp`, `cpanel` (if used)  | `162.241.224.146`                                 | Same reason as `webmail` |
+
+   Optional but recommended: add DMARC (none exists today) so receivers trust your mail more:
+   TXT `_dmarc` → `v=DMARC1; p=none; rua=mailto:sara@sarajarjoura.com`.
+
+   Check Cloudflare is answering correctly **before** you switch, using one of the nameservers it assigned you:
+
+   ```bash
+   dig +short MX sarajarjoura.com @<your-cloudflare-ns>.ns.cloudflare.com
+   dig +short A mail.sarajarjoura.com @<your-cloudflare-ns>.ns.cloudflare.com
+   ```
+
+   They should print `0 mail.sarajarjoura.com.` and `162.241.224.146`.
 3. Replace the website records with GitHub Pages:
 
    | Type  | Name  | Content                  | Proxy               |
@@ -104,5 +126,7 @@ Post URLs are unchanged (`https://sarajarjoura.com/<slug>/`), so links and searc
 
 ## 8. Retire WordPress
 
-Keep the Bluehost hosting until the new site has been live for a while and email is confirmed to
+Your mailbox lives on the Bluehost hosting account, not in DNS: **cancelling Bluehost hosting
+deletes your email**. After the switch, send a test message to `sara@sarajarjoura.com` from another
+account and reply to it, to check both directions. Keep the Bluehost hosting until the new site has been live for a while and email is confirmed to
 work through the Cloudflare DNS. If you later cancel Bluehost hosting, move email first.
