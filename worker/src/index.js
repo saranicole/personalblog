@@ -10,6 +10,7 @@
 const MAX_QUESTION = 300;
 const DOCS_IN_CONTEXT = 4;
 const CHARS_PER_DOC = 3000;
+const ALWAYS = new Set(["page", "profile"]);
 
 const STOPWORDS = new Set(
   ("a an and are as at be been but by can could did do does for from had has have how i if in into is it its " +
@@ -19,7 +20,7 @@ const STOPWORDS = new Set(
 );
 
 const SYSTEM_PROMPT = `You are the "Ask AI" helper on sarajarjoura.com, the personal blog of Sara Jarjoura, a DevOps engineer and tinkerer.
-Answer the visitor's question using ONLY the site content provided below (blog posts and the About page).
+Answer the visitor's question using ONLY the content provided below (blog posts, the About page, Sara's profile and links, and her public GitHub repos).
 Rules:
 - If the content doesn't answer the question, say you don't know from what's on the site, and suggest a related post if there is one. Never guess or invent facts about Sara, her family, employers, opinions or contact details.
 - Refer to Sara in the third person.
@@ -57,7 +58,7 @@ export default {
       const picked = retrieve(docs, question);
       const messages = buildMessages(docs, picked, question);
       const answer = await generate(env, messages);
-      const sources = picked.filter((d) => d.type === "post").map((d) => ({ title: d.title, url: absolute(env, d.url) }));
+      const sources = picked.filter((d) => d.type === "post" || d.type === "project").map((d) => ({ title: d.title, url: absolute(env, d.url) }));
       return json({ answer, sources }, 200, cors);
     } catch (err) {
       console.error("ask failed", err && err.stack ? err.stack : err);
@@ -127,12 +128,12 @@ export function retrieve(docs, question) {
     return { d, s };
   });
   const top = scored
-    .filter((x) => x.s > 0 && x.d.type !== "page")
+    .filter((x) => x.s > 0 && !ALWAYS.has(x.d.type))
     .sort((a, b) => b.s - a.s)
     .slice(0, DOCS_IN_CONTEXT)
     .map((x) => x.d);
-  // Always include the About page so "who is Sara?" questions have something to go on.
-  const pages = docs.filter((d) => d.type === "page");
+  // Always include the About page and profile so "who is Sara?" questions have something to go on.
+  const pages = docs.filter((d) => ALWAYS.has(d.type));
   return [...pages, ...top];
 }
 
@@ -141,10 +142,14 @@ export function buildMessages(docs, picked, question) {
     .filter((d) => d.type === "post")
     .map((d) => `- ${d.date}: ${d.title} (${d.url})`)
     .join("\n");
+  const repos = docs
+    .filter((d) => d.type === "project")
+    .map((d) => `- ${d.title.replace(/^GitHub: /, "")}: ${d.summary || "(no description)"} (${d.url})`)
+    .join("\n");
   const context = picked
     .map((d) => `### ${d.title}\nURL: ${d.url}\n${d.date ? "Published: " + d.date + "\n" : ""}\n${String(d.content).slice(0, CHARS_PER_DOC)}`)
     .join("\n\n---\n\n");
-  const user = `SITE CONTENT (most relevant first):\n\n${context}\n\n---\n\nALL POST TITLES:\n${catalog}\n\n---\n\nVISITOR QUESTION: ${question}`;
+  const user = `SITE CONTENT (most relevant first):\n\n${context}\n\n---\n\nALL POST TITLES:\n${catalog}\n\n---\n\nSARA'S PUBLIC GITHUB REPOS:\n${repos || "(none listed)"}\n\n---\n\nVISITOR QUESTION: ${question}`;
   return [
     { role: "system", content: SYSTEM_PROMPT },
     { role: "user", content: user },

@@ -1,0 +1,39 @@
+# Extra facts for the Ask AI helper, beyond what's in the blog posts.
+# Everything here is PUBLIC: it is published in /index.json and may be quoted
+# back to anyone who asks. Only add what you're happy for a stranger to read.
+
+summary: >-
+  Sara Jarjoura (formerly Sara Streeter) is a DevOps engineer and tinkerer in the
+  Greater Boston area. She works on cloud infrastructure and Kubernetes, and in her
+  spare time builds Raspberry Pi and VR projects, Minecraft servers, and Elder
+  Scrolls Online addons.
+
+# Free-form facts, one per line. Examples (uncomment and edit):
+facts:
+  - Writes this blog at sarajarjoura.com, with posts going back to 2007.
+  - Publishes Elder Scrolls Online addons and libraries written in Lua on GitHub.
+  # - Currently works at <company> as <role>.
+  # - Has spoken at <conference> about <topic>.
+  # - Favorite tools: Terraform, Kubernetes, Ansible.
+
+# Where to find Sara online. Uncomment and fill in the ones you want shared.
+links:
+  - name: Blog
+    url: https://sarajarjoura.com
+  - name: GitHub
+    url: https://github.com/saranicole
+  - name: Email
+    url: mailto:sara@sarajarjoura.com
+  # - name: LinkedIn
+  #   url: https://www.linkedin.com/in/<you>
+  # - name: Mastodon
+  #   url: https://<instance>/@<you>
+  # - name: Bluesky
+  #   url: https://bsky.app/profile/<you>
+
+# Public GitHub repos are pulled in automatically at build time
+# (tools/fetch-github.mjs, run by the GitHub Actions workflow).
+github:
+  user: saranicole
+  include_forks: true     # forks are labelled as forks in the AI's context
+  exclude: []             # repo names to leave out

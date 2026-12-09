@@ -20,4 +20,25 @@
       "summary" (.Description | default .Summary | plainify | htmlUnescape | truncate 200)
       "content" (.Plain | htmlUnescape | truncate 6000)) -}}
 {{- end -}}
+{{- /* Extra facts for Ask AI: data/profile.yaml (hand-written) and data/github.json (fetched at build). */ -}}
+{{- with hugo.Data.profile -}}
+  {{- $lines := slice -}}
+  {{- with .summary }}{{ $lines = $lines | append . }}{{ end -}}
+  {{- range .facts }}{{ $lines = $lines | append (printf "- %s" .) }}{{ end -}}
+  {{- with .links -}}
+    {{- $lines = $lines | append "Links:" -}}
+    {{- range . }}{{ $lines = $lines | append (printf "- %s: %s" .name .url) }}{{ end -}}
+  {{- end -}}
+  {{- $items = $items | append (dict "type" "profile" "title" "Profile and links" "url" "/about/" "date" "" "tags" (slice "about" "links" "contact")
+      "summary" "" "content" (delimit $lines "\n")) -}}
+{{- end -}}
+{{- $gh := hugo.Data.profile.github | default dict -}}
+{{- $exclude := $gh.exclude | default slice -}}
+{{- range hugo.Data.github -}}
+  {{- if and (not (in $exclude .name)) (or (not .fork) $gh.include_forks) -}}
+    {{- $desc := printf "GitHub repository%s. Language: %s. Last updated %s. %s %s" (cond .fork " (a fork of someone else's project)" "") (.language | default "n/a") .updated .description .readme -}}
+    {{- $items = $items | append (dict "type" "project" "title" (printf "GitHub: %s" .name) "url" .url "date" .updated
+        "tags" (.topics | append "github" "project" (lower (.language | default ""))) "summary" .description "content" $desc) -}}
+  {{- end -}}
+{{- end -}}
 {{- $items | jsonify -}}

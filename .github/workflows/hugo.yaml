@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly rebuild so Ask AI picks up new GitHub repos without a blog push.
+  schedule:
+    - cron: "17 9 * * 1"
 
 env:
   HUGO_VERSION: 0.172.0
@@ -54,6 +57,10 @@ jobs:
           key: hugo-${{ github.run_id }}
           restore-keys: hugo-
 
+      - name: Refresh GitHub repo list for Ask AI
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/fetch-github.mjs saranicole data/github.json --forks
       - name: Build
         run: |
           hugo version
