@@ -74,8 +74,8 @@
   }
   // Easter egg: search "dysentery" or "oregon".
   function egg(id) {
-    return '<a class="egg" role="option" id="' + id + '" href="https://github.com/jsettlem/oregon-trail-randomizer-rewrite" rel="noopener">' +
-      "You have died of dysentery.<small>🐂 Ford the river: play the Oregon Trail randomizer →</small></a>";
+    return '<a class="egg" role="option" id="' + id + '" href="https://jsettlem.github.io/oregon-trail-randomizer-rewrite/html/" rel="noopener">' +
+      "You have died of dysentery.<small>🐂 Ford the river: roll an Oregon Trail II run →</small></a>";
   }
   function score(it, terms) {
     var s = 0, title = it.title.toLowerCase(), tags = it.tags.join(" ").toLowerCase(),
@@ -134,7 +134,7 @@
     else if (e.key === "Escape") { input.value = ""; field.classList.remove("has-value"); close(); input.blur(); }
     else if (e.key === "Enter" && sel >= 0) {
       e.preventDefault();
-      location.href = box.querySelectorAll("a")[sel].href;
+      box.querySelectorAll("a")[sel].click();
     }
   });
   form.addEventListener("submit", function (e) {
@@ -147,5 +147,36 @@
     if (e.key === "/" && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) {
       e.preventDefault(); input.focus();
     }
+  });
+})();
+
+// Easter egg, part 2: open the Oregon Trail II Randomizer (jsettlem's hosted
+// copy, CC0) in an in-page window instead of leaving the site.
+(function () {
+  var REPO = "https://github.com/jsettlem/oregon-trail-randomizer-rewrite";
+  var dlg = null;
+  function open(src) {
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.className = "egg-dialog";
+      dlg.innerHTML =
+        '<div class="egg-bar"><span>C:\\OREGON&gt; trail2.exe --randomize</span>' +
+        '<button type="button" class="egg-close" aria-label="Close">✕</button></div>' +
+        '<iframe title="Oregon Trail II Randomizer" loading="lazy" referrerpolicy="no-referrer"></iframe>' +
+        '<div class="egg-credit">Oregon Trail II Randomizer by pimanrules, ' +
+        '<a href="' + REPO + '" rel="noopener">rewrite by jsettlem</a> (CC0). Game assets © their owners.</div>';
+      document.body.appendChild(dlg);
+      dlg.querySelector(".egg-close").addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    }
+    var frame = dlg.querySelector("iframe");
+    if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+    dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.egg");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || typeof HTMLDialogElement !== "function") return;
+    e.preventDefault();
+    open(a.href);
   });
 })();

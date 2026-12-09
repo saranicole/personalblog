@@ -50,8 +50,8 @@
         '<p>' + highlight(it.summary, terms) + '</p></li>';
     }).join("");
     if (/dysentery|oregon/.test(q)) {
-      list.innerHTML = '<li class="post-item"><a class="egg" href="https://github.com/jsettlem/oregon-trail-randomizer-rewrite" rel="noopener">' +
-        "You have died of dysentery.<small>🐂 Ford the river: play the Oregon Trail randomizer →</small></a></li>" + list.innerHTML;
+      list.innerHTML = '<li class="post-item"><a class="egg" href="https://jsettlem.github.io/oregon-trail-randomizer-rewrite/html/" rel="noopener">' +
+        "You have died of dysentery.<small>🐂 Ford the river: roll an Oregon Trail II run →</small></a></li>" + list.innerHTML;
     }
   }
   fetch(script.getAttribute("data-index")).then(function (r) { return r.json(); }).then(function (data) {
