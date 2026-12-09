@@ -1,61 +1,44 @@
 # sarajarjoura.com
 
-Personal blog of Sara Jarjoura: DevOps, Kubernetes, Raspberry Pis, VR, Minecraft servers and life.
-Built with [Hugo](https://gohugo.io), deployed to GitHub Pages, fronted by Cloudflare.
+**Making invisible computers appear and disappear since 2014.**
 
-## Write a post
+This is the source for [sarajarjoura.com](https://sarajarjoura.com), the personal blog of
+Sara Jarjoura, a DevOps engineer and tinkerer near Boston.
 
-```bash
-hugo new content posts/my-new-post/index.md
-```
+## What you'll find there
 
-Put images for the post in the same folder and reference them by file name:
-`![Alt text](screenshot.png)`. They are resized to WebP automatically at build time.
+- **DevOps and cloud:** Kubernetes on Oracle Cloud's free tier with Terraform, PromQL quirks,
+  game days and on-call, and a decade of lessons from cloud engineering.
+- **Tinkering:** Raspberry Pi 5 projects, controlling a Pi from a Meta Quest 3, modded Minecraft
+  servers, and Minecraft in VR (yes, including a trip to Disney).
+- **The archives:** posts going back to 2007, from early social media and "newbie vs geek" musings to
+  jQuery, Django and Android.
+- **The occasional thought** on work, family, belief and life.
 
-Front matter you will use most:
+Start with the [latest posts](https://sarajarjoura.com/posts/) or browse by
+[topic](https://sarajarjoura.com/categories/).
 
-```yaml
----
-title: "My new post"
-date: 2026-12-09T10:00:00-05:00
-description: "One sentence for search results and link previews."
-categories: ["devops"]        # broad topics, shown on the Topics page
-tags: ["kubernetes", "terraform"]
-draft: true                   # remove when ready to publish
----
-```
+## A few things to try on the site
 
-## Preview locally
+- The `sara@sarajarjoura.com:~$` prompt in the header is a search box. Type after the `$`, or
+  press <kbd>/</kbd> anywhere.
+- Once you start typing, **Ask AI** answers questions about the blog and about me, using only
+  what's published on the site.
+- There may be a dysentery-related surprise or two.
 
-```bash
-hugo server -D
-```
+## How it's built
 
-Open http://localhost:1313. `-D` includes drafts.
+A static site generated with [Hugo](https://gohugo.io), using a small custom theme with no external
+dependencies. It's hosted on GitHub Pages behind Cloudflare. The Ask AI box is a small
+[Cloudflare Worker](worker/) running on Workers AI.
 
-## Publish
+The posts were migrated from WordPress, so some older ones may have broken links or missing images.
 
-Commit and push to `main`. GitHub Actions builds and deploys (see `.github/workflows/hugo.yaml`).
-First-time setup of GitHub Pages and Cloudflare is in [DEPLOYMENT.md](DEPLOYMENT.md).
+## Say hi
 
-## Layout
+Find me on [GitHub](https://github.com/saranicole) or email `sara@sarajarjoura.com`.
+Spotted a typo or a broken link? Issues and pull requests are welcome.
 
-| Path | What |
-|------|------|
-| `content/posts/<slug>/index.md` | Posts (page bundles, images alongside). URL is `/<slug>/`. |
-| `content/about/` | About page |
-| `content/categories/<name>/_index.md` | Optional nicer display names for topics |
-| `assets/images/avatar.jpg`, `favicon.png` | Portrait and site icon |
-| `themes/terminal-notebook/` | The theme: layouts, CSS, JS. No external dependencies. |
-| `hugo.toml` | Site settings: title, tagline, menu, social links |
-| `tools/wp2hugo.py` | One-off WordPress export converter (kept for reference) |
-| `_unpublished/` | Drafts and private posts from WordPress. Git-ignored. Move one into `content/posts/` and remove `draft: true` to publish it. |
+## Reuse
 
-## Re-running the WordPress import
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
-.venv/bin/python tools/wp2hugo.py path/to/export.WordPress.xml
-```
-
-This overwrites `content/posts/` bundles with the same slugs, so commit first.
+Unless noted otherwise, the writing and photos are © Sara Jarjoura; please ask before reusing them.

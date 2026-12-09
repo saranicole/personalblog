@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sarajarjoura-ask",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Workers AI. Free plan: a daily free allowance, then requests fail rather than bill.
+  "ai": { "binding": "AI" },
+
+  // 5 questions per visitor (IP) per minute.
+  "ratelimits": [
+    { "name": "ASK_LIMITER", "namespace_id": "4207", "simple": { "limit": 5, "period": 60 } }
+  ],
+
+  "vars": {
+    "SITE_URL": "https://sarajarjoura.com",
+    "ALLOWED_ORIGINS": "https://sarajarjoura.com,https://www.sarajarjoura.com,http://localhost:1313,http://127.0.0.1:1313",
+    "MODEL": "@cf/openai/gpt-oss-20b",
+    "FALLBACK_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  }
+}

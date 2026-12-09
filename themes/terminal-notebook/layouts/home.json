@@ -1,10 +1,22 @@
+{{- /* Search index for the header prompt, /search/ and the Ask AI worker. */ -}}
 {{- $items := slice -}}
 {{- range where site.RegularPages "Section" "posts" -}}
   {{- $items = $items | append (dict
+      "type" "post"
       "title" .Title
       "url" .RelPermalink
       "date" (.Date.Format "Jan 2, 2006")
       "tags" (union (.Params.categories | default slice) (.Params.tags | default slice))
+      "summary" (.Description | default .Summary | plainify | htmlUnescape | truncate 200)
+      "content" (.Plain | htmlUnescape | truncate 6000)) -}}
+{{- end -}}
+{{- with site.GetPage "/about" -}}
+  {{- $items = $items | append (dict
+      "type" "page"
+      "title" .Title
+      "url" .RelPermalink
+      "date" ""
+      "tags" (slice "about")
       "summary" (.Description | default .Summary | plainify | htmlUnescape | truncate 200)
       "content" (.Plain | htmlUnescape | truncate 6000)) -}}
 {{- end -}}

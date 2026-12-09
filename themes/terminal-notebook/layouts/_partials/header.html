@@ -3,11 +3,12 @@
     {{/* The prompt doubles as a search box: type after the $ and press Enter.
          The email sits outside any link so Cloudflare email obfuscation, which
          wraps addresses in its own <a>, never nests a link inside a link. */}}
-    <form class="brand" role="search" action="{{ "search/" | relURL }}" method="get" data-index="{{ "index.json" | relURL }}">
+    <form class="brand" role="search" action="{{ "search/" | relURL }}" method="get" data-index="{{ "index.json" | relURL }}"{{ with site.Params.askEndpoint }} data-ask="{{ . }}"{{ end }}>
       <span class="prompt">sara@sarajarjoura.com</span>:<a class="brand-home path" href="{{ site.Home.RelPermalink }}" title="cd ~ (home)" aria-label="{{ site.Title }}, home">~</a>$
       <span class="prompt-field">
         <input class="prompt-input" type="search" name="q" aria-label="Search posts" placeholder="grep the blog…" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="prompt-results" aria-autocomplete="list">
         <span class="cursor" aria-hidden="true"></span>
+        {{ if site.Params.askEndpoint }}<button class="ask-ai" type="button" title="Ask AI about this (⌘/Ctrl + Enter)"><span class="spark" aria-hidden="true">✦</span><span class="label">Ask AI</span></button>{{ end }}
       </span>
       <div class="prompt-results" id="prompt-results" role="listbox" hidden></div>
     </form>

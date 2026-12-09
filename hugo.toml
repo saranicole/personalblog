@@ -29,6 +29,8 @@ summaryLength = 40
   # Posts older than this many years get a gentle "this is old" banner.
   staleAfterYears = 5
   github = "https://github.com/saranicole"
+  # URL of the Ask AI worker (worker/). Leave empty to hide the Ask AI button.
+  askEndpoint = ""
 
 [menus]
   [[menus.main]]

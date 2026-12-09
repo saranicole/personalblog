@@ -50,6 +50,9 @@
   var field = form.querySelector(".prompt-field");
   var box = form.querySelector(".prompt-results");
   var index = null, loading = null, hits = [], sel = -1;
+  var askUrl = form.getAttribute("data-ask");
+  var askBtn = form.querySelector(".ask-ai");
+  var asking = null;
 
   function load() {
     if (!loading) {
@@ -118,12 +121,72 @@
       if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”</div>';
       if (/dysentery|oregon/.test(q)) html = egg("pr-egg") + html;
       html += '<div class="hint">↵ ' + (hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
-        " · ↑↓ navigate · esc close</div>";
+        (askUrl ? " · ⌘↵ ask AI" : "") + " · ↑↓ navigate · esc close</div>";
       box.innerHTML = html;
       box.hidden = false;
       input.setAttribute("aria-expanded", "true");
       sel = -1;
     });
+  }
+
+  // ---- Ask AI ---------------------------------------------------------
+  // Tiny, safe Markdown: escape everything, then allow **bold**, `code`,
+  // [links](https://… or /…), "- " lists and paragraphs.
+  function md(text) {
+    var blocks = esc(text).replace(/\r/g, "").split(/\n{2,}/);
+    function inline(t) {
+      return t
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, '<a href="$2">$1</a>');
+    }
+    return blocks.map(function (b) {
+      var lines = b.split("\n");
+      if (lines.every(function (l) { return /^\s*([-*]|\d+\.)\s+/.test(l); })) {
+        return "<ul>" + lines.map(function (l) { return "<li>" + inline(l.replace(/^\s*([-*]|\d+\.)\s+/, "")) + "</li>"; }).join("") + "</ul>";
+      }
+      return "<p>" + inline(lines.join("<br>")) + "</p>";
+    }).join("");
+  }
+  function showAsk(inner) {
+    box.innerHTML = '<div class="ai-answer" aria-live="polite">' + inner + "</div>";
+    box.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    sel = -1;
+  }
+  function ask() {
+    var q = input.value.trim();
+    if (!askUrl || !q) return;
+    var head = '<div class="ai-q"><span class="spark" aria-hidden="true">✦</span> ' + esc(q) + "</div>";
+    showAsk(head + '<div class="ai-thinking"><span></span><span></span><span></span> thinking…</div>');
+    if (asking) asking.abort();
+    asking = typeof AbortController === "function" ? new AbortController() : null;
+    fetch(askUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q }),
+      signal: asking ? asking.signal : undefined,
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (input.value.trim() !== q) return;
+        if (!res.ok) throw new Error(res.d.error || "Something went wrong.");
+        var src = (res.d.sources || []).map(function (s) {
+          return '<a href="' + esc(s.url.replace(/^https?:\/\/[^/]+/, "")) + '">' + esc(s.title) + "</a>";
+        }).join("");
+        showAsk(head + '<div class="ai-body">' + md(res.d.answer || "") + "</div>" +
+          (src ? '<div class="ai-sources"><small>Related posts</small>' + src + "</div>" : "") +
+          '<div class="hint">AI answers can be wrong; the posts are the source of truth · esc close</div>');
+      })
+      .catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        showAsk(head + '<div class="ai-error">' + esc(err && err.message ? err.message : "Couldn't reach the AI.") +
+          "</div><div class=\"hint\">↵ search the blog instead · esc close</div>");
+      });
+  }
+  if (askBtn) {
+    askBtn.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keep focus in the input
+    askBtn.addEventListener("click", function () { ask(); input.focus(); });
   }
 
   input.addEventListener("focus", load);
@@ -132,6 +195,7 @@
     if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); select(sel - 1); }
     else if (e.key === "Escape") { input.value = ""; field.classList.remove("has-value"); close(); input.blur(); }
+    else if (e.key === "Enter" && askUrl && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ask(); }
     else if (e.key === "Enter" && sel >= 0) {
       e.preventDefault();
       box.querySelectorAll("a")[sel].click();

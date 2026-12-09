@@ -13,3 +13,10 @@
 __pycache__/
 .venv/
 tools/.media-cache/
+
+# Private maintenance notes (kept local)
+/private/
+
+# Ask AI worker tooling
+worker/node_modules/
+worker/.wrangler/
