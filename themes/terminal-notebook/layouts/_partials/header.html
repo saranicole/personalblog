@@ -1,10 +1,16 @@
 <header class="site-header">
   <div class="container">
-    {{/* The email sits outside the home link so Cloudflare email obfuscation,
-         which wraps addresses in its own <a>, never nests a link inside a link. */}}
-    <div class="brand">
-      <span class="prompt">sara@sarajarjoura.com</span><a class="brand-home" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}, home">:<span class="path">~</span>$<span class="cursor" aria-hidden="true"></span></a>
-    </div>
+    {{/* The prompt doubles as a search box: type after the $ and press Enter.
+         The email sits outside any link so Cloudflare email obfuscation, which
+         wraps addresses in its own <a>, never nests a link inside a link. */}}
+    <form class="brand" role="search" action="{{ "search/" | relURL }}" method="get" data-index="{{ "index.json" | relURL }}">
+      <span class="prompt">sara@sarajarjoura.com</span>:<a class="brand-home path" href="{{ site.Home.RelPermalink }}" title="cd ~ (home)" aria-label="{{ site.Title }}, home">~</a>$
+      <span class="prompt-field">
+        <input class="prompt-input" type="search" name="q" aria-label="Search posts" placeholder="grep the blog…" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="prompt-results" aria-autocomplete="list">
+        <span class="cursor" aria-hidden="true"></span>
+      </span>
+      <div class="prompt-results" id="prompt-results" role="listbox" hidden></div>
+    </form>
     <button class="icon-btn nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">{{ partial "icon.html" (dict "name" "menu") }}</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       {{ $current := . }}

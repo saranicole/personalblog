@@ -41,3 +41,105 @@
     wrap.appendChild(btn);
   });
 })();
+
+// Prompt search: the "sara@…:~$" in the header is a search box.
+(function () {
+  var form = document.querySelector("form.brand");
+  if (!form) return;
+  var input = form.querySelector(".prompt-input");
+  var field = form.querySelector(".prompt-field");
+  var box = form.querySelector(".prompt-results");
+  var index = null, loading = null, hits = [], sel = -1;
+
+  function load() {
+    if (!loading) {
+      loading = fetch(form.getAttribute("data-index"))
+        .then(function (r) { return r.json(); })
+        .then(function (d) { index = d; });
+    }
+    return loading;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function mark(text, terms) {
+    var out = esc(text);
+    terms.forEach(function (t) {
+      if (t.length < 2) return;
+      out = out.replace(new RegExp("(" + esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>");
+    });
+    return out;
+  }
+  function score(it, terms) {
+    var s = 0, title = it.title.toLowerCase(), tags = it.tags.join(" ").toLowerCase(),
+        body = (it.summary + " " + it.content).toLowerCase();
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i], hit = false;
+      if (title.indexOf(t) > -1) { s += 10; hit = true; }
+      if (tags.indexOf(t) > -1) { s += 6; hit = true; }
+      if (body.indexOf(t) > -1) { s += 1; hit = true; }
+      if (!hit) return 0;
+    }
+    return s;
+  }
+  function close() {
+    box.hidden = true; sel = -1;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  function select(i) {
+    var links = box.querySelectorAll("a");
+    sel = Math.max(-1, Math.min(i, links.length - 1));
+    links.forEach(function (a, j) { a.setAttribute("aria-selected", j === sel ? "true" : "false"); });
+    if (sel >= 0) input.setAttribute("aria-activedescendant", links[sel].id);
+    else input.removeAttribute("aria-activedescendant");
+  }
+  function render() {
+    var q = input.value.trim().toLowerCase();
+    field.classList.toggle("has-value", input.value.length > 0);
+    if (!q) { close(); return; }
+    load().then(function () {
+      if (input.value.trim().toLowerCase() !== q) return;
+      var terms = q.split(/\s+/);
+      hits = index.map(function (it) { return { it: it, s: score(it, terms) }; })
+        .filter(function (h) { return h.s > 0; })
+        .sort(function (a, b) { return b.s - a.s; });
+      var html = hits.slice(0, 6).map(function (h, i) {
+        return '<a role="option" id="pr-' + i + '" href="' + esc(h.it.url) + '">' + mark(h.it.title, terms) +
+          "<small>" + esc(h.it.date) + "</small></a>";
+      }).join("");
+      if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”</div>';
+      html += '<div class="hint">↵ ' + (hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
+        " · ↑↓ navigate · esc close</div>";
+      box.innerHTML = html;
+      box.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      sel = -1;
+    });
+  }
+
+  input.addEventListener("focus", load);
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); select(sel + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); select(sel - 1); }
+    else if (e.key === "Escape") { input.value = ""; field.classList.remove("has-value"); close(); input.blur(); }
+    else if (e.key === "Enter" && sel >= 0) {
+      e.preventDefault();
+      location.href = box.querySelectorAll("a")[sel].href;
+    }
+  });
+  form.addEventListener("submit", function (e) {
+    if (!input.value.trim()) e.preventDefault();
+  });
+  document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
+  // Press "/" anywhere to jump to the prompt.
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) {
+      e.preventDefault(); input.focus();
+    }
+  });
+})();
