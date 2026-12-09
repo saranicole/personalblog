@@ -198,6 +198,14 @@
           "</div><div class=\"hint\">↵ search the blog instead · esc close</div>");
       });
   }
+  var clearBtn = form.querySelector(".prompt-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keep focus in the input
+    clearBtn.addEventListener("click", function () {
+      if (asking) asking.abort();
+      input.value = ""; field.classList.remove("has-value"); close(); input.focus();
+    });
+  }
   if (askBtn) {
     askBtn.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keep focus in the input
     askBtn.addEventListener("click", function () { ask(); input.focus(); });

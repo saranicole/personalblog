@@ -394,3 +394,12 @@ a.egg:hover, .prompt-results a.egg[aria-selected="true"] { background: #001a08; 
 .prompt-results a.cmd { font-family: var(--font-mono); font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 6px; margin-bottom: .3rem; }
 .prompt-results a.cmd .cmd-icon { margin-right: .35rem; }
 .prompt-results a.cmd small { font-weight: 400; }
+
+/* Clear (✕) button, shown once there's text in the prompt */
+.prompt-clear {
+  display: none; flex: none; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; margin-left: .3rem; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: .8rem; line-height: 1; cursor: pointer;
+}
+.prompt-clear:hover, .prompt-clear:focus-visible { background: var(--accent-soft); color: var(--text); outline: none; }
+.prompt-field.has-value .prompt-clear { display: inline-flex; }

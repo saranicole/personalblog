@@ -8,6 +8,7 @@
       <span class="prompt-field">
         <input class="prompt-input" type="search" name="q" aria-label="Search posts" placeholder="grep the blog…" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="prompt-results" aria-autocomplete="list">
         <span class="cursor" aria-hidden="true"></span>
+        <button class="prompt-clear" type="button" aria-label="Clear search" title="Clear (esc)">✕</button>
         {{ if site.Params.askEndpoint }}<button class="ask-ai" type="button" title="Ask AI about this (⌘/Ctrl + Enter)"><span class="spark" aria-hidden="true">✦</span><span class="label">Ask AI</span></button>{{ end }}
       </span>
       <div class="prompt-results" id="prompt-results" role="listbox" hidden></div>
