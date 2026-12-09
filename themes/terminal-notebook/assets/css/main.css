@@ -403,3 +403,6 @@ a.egg:hover, .prompt-results a.egg[aria-selected="true"] { background: #001a08; 
 }
 .prompt-clear:hover, .prompt-clear:focus-visible { background: var(--accent-soft); color: var(--text); outline: none; }
 .prompt-field.has-value .prompt-clear { display: inline-flex; }
+.author-home { flex: none; display: block; border-radius: 50%; transition: transform .15s ease, box-shadow .15s ease; }
+.author-home img { display: block; }
+.author-home:hover, .author-home:focus-visible { transform: scale(1.06); box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 4px var(--accent); outline: none; }

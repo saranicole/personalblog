@@ -1,4 +1,4 @@
 <div class="author-box">
-  {{ with resources.Get site.Params.avatar }}{{ $a := .Fill "112x112 Top webp" }}<img src="{{ $a.RelPermalink }}" alt="" width="56" height="56" loading="lazy">{{ end }}
+  {{ with resources.Get site.Params.avatar }}{{ $a := .Fill "112x112 Top webp" }}<a class="author-home" href="{{ site.Home.RelPermalink }}" title="Back to the home page"><img src="{{ $a.RelPermalink }}" alt="{{ site.Params.author }}, home page" width="56" height="56" loading="lazy"></a>{{ end }}
   <p><strong>{{ site.Params.author }}</strong> is a {{ lower site.Params.role }} near {{ site.Params.location }}. She writes about infrastructure, tinkering and life. <a href="{{ "about/" | relURL }}">More about me</a>.</p>
 </div>
