@@ -5,6 +5,11 @@
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
 
+  // Served at https://ask.sarajarjoura.com (Cloudflare creates the DNS record and certificate),
+  // not on the account's shared workers.dev subdomain.
+  "workers_dev": false,
+  "routes": [{ "pattern": "ask.sarajarjoura.com", "custom_domain": true }],
+
   // Workers AI. Free plan: a daily free allowance, then requests fail rather than bill.
   "ai": { "binding": "AI" },
 
