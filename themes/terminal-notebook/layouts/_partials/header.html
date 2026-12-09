@@ -3,6 +3,7 @@
     {{/* The prompt doubles as a search box: type after the $ and press Enter.
          The email sits outside any link so Cloudflare email obfuscation, which
          wraps addresses in its own <a>, never nests a link inside a link. */}}
+    {{ with resources.Get site.Params.avatar }}{{ $a := .Fill "64x64 Top webp" }}<a class="header-avatar" href="{{ site.Home.RelPermalink }}" title="Home"><img src="{{ $a.RelPermalink }}" alt="{{ site.Params.author }}, home page" width="32" height="32"></a>{{ end }}
     <form class="brand" role="search" action="{{ "search/" | relURL }}" method="get" data-index="{{ "index.json" | relURL }}"{{ with site.Params.askEndpoint }} data-ask="{{ . }}"{{ end }}>
       <span class="prompt">sara@sarajarjoura.com</span>:<a class="brand-home path" href="{{ site.Home.RelPermalink }}" title="cd ~ (home)" aria-label="{{ site.Title }}, home">~</a>$
       <span class="prompt-field">
