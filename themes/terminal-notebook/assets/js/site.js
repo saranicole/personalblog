@@ -118,10 +118,11 @@
         return '<a role="option" id="pr-' + i + '" href="' + esc(h.it.url) + '">' + mark(h.it.title, terms) +
           "<small>" + esc(h.it.date) + "</small></a>";
       }).join("");
-      if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”</div>';
+      if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”' +
+        (askUrl ? ' · press ↵ to ask AI' : "") + "</div>";
       if (/dysentery|oregon/.test(q)) html = egg("pr-egg") + html;
-      html += '<div class="hint">↵ ' + (hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
-        (askUrl ? " · ⌘↵ ask AI" : "") + " · ↑↓ navigate · esc close</div>";
+      html += '<div class="hint">↵ ' + (!hits.length && askUrl ? "ask AI" : hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
+        (askUrl && hits.length ? " · ⌘↵ ask AI" : "") + " · ↑↓ navigate · esc close</div>";
       box.innerHTML = html;
       box.hidden = false;
       input.setAttribute("aria-expanded", "true");
@@ -201,8 +202,19 @@
       box.querySelectorAll("a")[sel].click();
     }
   });
+  function matches(q) {
+    var terms = q.toLowerCase().split(/\s+/);
+    return index.filter(function (it) { return score(it, terms) > 0; }).length;
+  }
+  // Enter with no matching posts is probably a question: ask the AI instead.
   form.addEventListener("submit", function (e) {
-    if (!input.value.trim()) e.preventDefault();
+    var q = input.value.trim();
+    if (!q) { e.preventDefault(); return; }
+    if (!askUrl) return;
+    e.preventDefault();
+    load().then(function () {
+      if (matches(q)) form.submit(); else ask();
+    }, function () { form.submit(); });
   });
   document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
   // Press "/" anywhere to jump to the prompt.
