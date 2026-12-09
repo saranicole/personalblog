@@ -1,0 +1,77 @@
+baseURL = "https://sarajarjoura.com/"
+locale = "en-US"
+title = "Sara Jarjoura"
+theme = "terminal-notebook"
+timeZone = "America/New_York"
+enableRobotsTXT = true
+enableGitInfo = false
+summaryLength = 40
+
+[pagination]
+  pagerSize = 12
+
+# Keep the old WordPress URLs (https://sarajarjoura.com/<slug>/) working.
+[permalinks]
+  [permalinks.page]
+    posts = "/:slug/"
+
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+[params]
+  tagline = "Making invisible computers appear and disappear since 2014."
+  description = "Notes from a DevOps engineer and tinkerer: cloud infrastructure, Kubernetes, Raspberry Pis, VR, Minecraft servers and the occasional thought about life."
+  author = "Sara Jarjoura"
+  role = "DevOps Engineer & Tinkerer"
+  location = "Boston, MA"
+  avatar = "images/avatar.jpg"
+  # Posts older than this many years get a gentle "this is old" banner.
+  staleAfterYears = 5
+  github = "https://github.com/saranicole"
+
+[menus]
+  [[menus.main]]
+    name = "Posts"
+    pageRef = "/posts"
+    weight = 10
+  [[menus.main]]
+    name = "Topics"
+    pageRef = "/categories"
+    weight = 20
+  [[menus.main]]
+    name = "About"
+    pageRef = "/about"
+    weight = 30
+  [[menus.main]]
+    name = "Search"
+    pageRef = "/search"
+    weight = 40
+
+[outputs]
+  home = ["html", "rss", "json"]
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.highlight]
+    noClasses = false
+    lineNos = false
+    guessSyntax = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[caches]
+  [caches.images]
+    dir = ":cacheDir/images"
+
+[imaging]
+  resampleFilter = "Lanczos"
+  [imaging.jpeg]
+    quality = 82
+  [imaging.webp]
+    quality = 82
+
+[sitemap]
+  changeFreq = "monthly"

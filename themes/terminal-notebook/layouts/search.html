@@ -1,0 +1,18 @@
+{{ define "main" }}
+<div class="narrow">
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    <p>Search titles, topics and post text.</p>
+  </header>
+  <div class="search-box">
+    <label class="visually-hidden" for="search-input">Search posts</label>
+    <input id="search-input" type="search" placeholder="kubernetes, raspberry pi, minecraft…" autocomplete="off" autofocus>
+  </div>
+  <p id="search-status" class="meta" aria-live="polite"></p>
+  <ul id="search-results" class="post-list search-results"></ul>
+</div>
+{{ end }}
+{{ define "scripts" }}
+{{ $js := resources.Get "js/search.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" data-index="{{ "index.json" | relURL }}" defer></script>
+{{ end }}

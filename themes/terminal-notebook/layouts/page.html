@@ -1,0 +1,35 @@
+{{ define "main" }}
+{{ $isPost := eq .Section "posts" }}
+<article class="narrow">
+  <header class="post-header">
+    {{ if $isPost }}{{ partial "post-meta.html" . }}{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ if $isPost }}{{ with .GetTerms "tags" }}<div class="chips">{{ range . }}<a class="chip" href="{{ .RelPermalink }}">#{{ .Data.Term }}</a>{{ end }}</div>{{ end }}{{ end }}
+  </header>
+
+  {{ if $isPost }}
+    {{ $age := div (sub now.Unix .Date.Unix) 31557600 }}
+    {{ if ge $age (site.Params.staleAfterYears | default 5) }}
+      <p class="stale-note"><strong>From the archives:</strong> this post is from {{ .Date.Year }}. Links, tools and opinions may have aged since then.</p>
+    {{ end }}
+    {{ if and (gt .WordCount 900) (gt (len (findRE "<li>" .TableOfContents)) 3) }}
+      <details class="toc"><summary>On this page</summary>{{ .TableOfContents }}</details>
+    {{ end }}
+  {{ end }}
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+
+  {{ if $isPost }}
+  <footer class="post-footer">
+    {{ partial "author-box.html" . }}
+    <nav class="post-nav" aria-label="More posts">
+      {{/* Posts are sorted newest first, so PrevInSection is the older post. */}}
+      {{ with .PrevInSection }}<a class="prev" href="{{ .RelPermalink }}"><small>← Older</small>{{ .Title }}</a>{{ end }}
+      {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}"><small>Newer →</small>{{ .Title }}</a>{{ end }}
+    </nav>
+  </footer>
+  {{ end }}
+</article>
+{{ end }}

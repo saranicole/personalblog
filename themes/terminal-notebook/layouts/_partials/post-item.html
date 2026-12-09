@@ -1,0 +1,6 @@
+<li class="post-item">
+  {{ partial "post-meta.html" . }}
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  <p>{{ .Description | default .Summary | plainify | htmlUnescape | truncate 200 }}</p>
+  {{ with .GetTerms "tags" }}<div class="chips">{{ range first 5 . }}<a class="chip" href="{{ .RelPermalink }}">#{{ .Data.Term }}</a>{{ end }}</div>{{ end }}
+</li>

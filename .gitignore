@@ -1,0 +1,15 @@
+# Hugo build output
+/public/
+/resources/_gen/
+.hugo_build.lock
+
+# The raw WordPress export holds your email, drafts, private posts and spam
+# comments. Keep it out of the (public) repository.
+*.WordPress.*.xml
+# Drafts and private posts pulled from WordPress; review before publishing.
+/_unpublished/
+
+.DS_Store
+__pycache__/
+.venv/
+tools/.media-cache/

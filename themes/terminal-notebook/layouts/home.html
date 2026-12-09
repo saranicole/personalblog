@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+<section class="hero">
+  <div class="container hero-grid">
+    {{ with resources.Get site.Params.avatar }}{{ $a := .Fill "272x272 Top webp" }}<img class="avatar" src="{{ $a.RelPermalink }}" alt="Portrait of {{ site.Params.author }}" width="136" height="136">{{ end }}
+    <div>
+      <p class="eyebrow">$ whoami</p>
+      <h1>Hi, I'm Sara. I build and break cloud infrastructure for a living, and tinker with everything else.</h1>
+      <p class="lede">{{ site.Params.tagline }} Notes on DevOps, Kubernetes, Raspberry Pis, VR and Minecraft servers, plus the occasional thought on work and life.</p>
+      <div class="hero-links">
+        <a class="btn primary" href="{{ "posts/" | relURL }}">Read the blog {{ partial "icon.html" (dict "name" "arrow") }}</a>
+        <a class="btn" href="{{ "about/" | relURL }}">About me</a>
+        {{ with site.Params.github }}<a class="btn" href="{{ . }}" rel="me noopener">{{ partial "icon.html" (dict "name" "github") }} GitHub</a>{{ end }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container section home-grid">
+  <div>
+    <div class="section-head"><h2>Latest writing</h2><a href="{{ "posts/" | relURL }}">All {{ len $posts }} posts →</a></div>
+    <ul class="post-list">
+      {{ range first 8 $posts.ByDate.Reverse }}{{ partial "post-item.html" . }}{{ end }}
+    </ul>
+  </div>
+  <aside>
+    <div class="side-card">
+      <h2>Topics</h2>
+      <div class="chips">
+        {{ range first 16 site.Taxonomies.categories.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}<span class="count">{{ .Count }}</span></a>{{ end }}
+      </div>
+    </div>
+    <div class="side-card">
+      <h2>Start here</h2>
+      {{ range first 4 (where $posts "Params.categories" "intersect" (slice "devops" "kubernetes")).ByDate.Reverse }}
+        <p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>
+      {{ end }}
+    </div>
+    <div class="side-card">
+      <h2>Subscribe</h2>
+      <p>Follow along with <a href="{{ "index.xml" | relURL }}">RSS</a>. Writing here since {{ (index $posts.ByDate 0).Date.Year }}.</p>
+    </div>
+  </aside>
+</div>
+{{ end }}

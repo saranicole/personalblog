@@ -1,0 +1,8 @@
+{{ define "main" }}
+<div class="narrow notfound">
+<pre><span style="color:var(--prompt)">$</span> curl -I {{ "" | absURL }}…
+HTTP/2 404
+x-message: this page has disappeared, like a good invisible computer</pre>
+  <p>Try the <a href="{{ "posts/" | relURL }}">full archive</a> or <a href="{{ "search/" | relURL }}">search</a>.</p>
+</div>
+{{ end }}

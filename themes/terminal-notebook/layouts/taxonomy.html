@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="narrow">
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    <p>{{ len .Data.Terms }} {{ lower .Title }}{{ if eq .Data.Plural "categories" }} · or browse <a href="{{ "tags/" | relURL }}">tags</a>{{ else }} · or browse <a href="{{ "categories/" | relURL }}">topics</a>{{ end }}</p>
+  </header>
+  <div class="terms">
+    {{ range .Data.Terms.ByCount }}
+      <a class="term-card" href="{{ .Page.RelPermalink }}">{{ if eq $.Data.Plural "tags" }}#{{ .Page.Data.Term }}{{ else }}{{ .Page.LinkTitle }}{{ end }} <span>{{ .Count }}</span></a>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

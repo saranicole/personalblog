@@ -1,0 +1,9 @@
+{{ define "main" }}
+<div class="narrow">
+  <header class="page-head">
+    <h1>{{ .Title }}</h1>
+    <p>{{ len .RegularPages }} posts since {{ (index .RegularPages.ByDate 0).Date.Year }}. Looking for something specific? Try <a href="{{ "search/" | relURL }}">search</a> or browse by <a href="{{ "categories/" | relURL }}">topic</a>.</p>
+  </header>
+  {{ partial "archive.html" .RegularPages.ByDate.Reverse }}
+</div>
+{{ end }}
