@@ -58,7 +58,7 @@
     if (!loading) {
       loading = fetch(form.getAttribute("data-index"))
         .then(function (r) { return r.json(); })
-        .then(function (d) { index = d; });
+        .then(function (d) { index = d.filter(function (x) { return x.type !== "profile"; }); });
     }
     return loading;
   }
@@ -79,6 +79,18 @@
   function egg(id) {
     return '<a class="egg" role="option" id="' + id + '" href="https://jsettlem.github.io/oregon-trail-randomizer-rewrite/html/" rel="noopener">' +
       "You have died of dysentery.<small>🐂 Ford the river: roll an Oregon Trail II run →</small></a>";
+  }
+  // "contact", "email", "mail sara"… open the visitor's mail app.
+  // The address is assembled here so it never sits in the page as plain text.
+  var MAIL_CMD = /^(contact|e-?mail|mail|mailto|write|message|hello|hi)( (sara|me))?:?$/;
+  function mailHref() {
+    return "mailto:" + ["sara", "sarajarjoura.com"].join("@") +
+      "?subject=" + encodeURIComponent("Hello from sarajarjoura.com");
+  }
+  function mailCmd(id) {
+    return '<a class="cmd" role="option" id="' + id + '" href="' + mailHref() + '">' +
+      '<span class="cmd-icon" aria-hidden="true">✉</span> mail sara' +
+      "<small>opens your email app · " + ["sara", "sarajarjoura.com"].join("@") + "</small></a>";
   }
   function score(it, terms) {
     var s = 0, title = it.title.toLowerCase(), tags = it.tags.join(" ").toLowerCase(),
@@ -121,7 +133,8 @@
       if (!hits.length) html = '<div class="empty">grep: no posts match “' + esc(q) + '”' +
         (askUrl ? ' · press ↵ to ask AI' : "") + "</div>";
       if (/dysentery|oregon/.test(q)) html = egg("pr-egg") + html;
-      html += '<div class="hint">↵ ' + (!hits.length && askUrl ? "ask AI" : hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
+      if (MAIL_CMD.test(q)) html = mailCmd("pr-mail") + html.replace(/<div class="empty">[\s\S]*?<\/div>/, "");
+      html += '<div class="hint">↵ ' + (MAIL_CMD.test(q) ? "open email" : !hits.length && askUrl ? "ask AI" : hits.length > 6 ? "see all " + hits.length + " results" : "full search") +
         (askUrl && hits.length ? " · ⌘↵ ask AI" : "") + " · ↑↓ navigate · esc close</div>";
       box.innerHTML = html;
       box.hidden = false;
@@ -210,6 +223,7 @@
   form.addEventListener("submit", function (e) {
     var q = input.value.trim();
     if (!q) { e.preventDefault(); return; }
+    if (MAIL_CMD.test(q.toLowerCase())) { e.preventDefault(); location.href = mailHref(); return; }
     if (!askUrl) return;
     e.preventDefault();
     load().then(function () {

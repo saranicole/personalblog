@@ -55,7 +55,7 @@
     }
   }
   fetch(script.getAttribute("data-index")).then(function (r) { return r.json(); }).then(function (data) {
-    index = data;
+    index = data.filter(function (x) { return x.type !== "profile"; });
     var q = new URLSearchParams(location.search).get("q");
     if (q) input.value = q;
     render();
