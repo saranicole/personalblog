@@ -5,8 +5,8 @@
     {{ with resources.Get site.Params.avatar }}{{ $a := .Fill "272x272 Top webp" }}<img class="avatar" src="{{ $a.RelPermalink }}" alt="Portrait of {{ site.Params.author }}" width="136" height="136">{{ end }}
     <div>
       <p class="eyebrow">$ whoami</p>
-      <h1>Hi, I'm Sara. I build and break cloud infrastructure for a living, and tinker with everything else.</h1>
-      <p class="lede">{{ site.Params.tagline }} Notes on DevOps, Kubernetes, Raspberry Pis, VR and Minecraft servers, plus the occasional thought on work and life.</p>
+      <h1>Making invisible computers appear and disappear since 2014.</h1>
+      <p class="lede">I'm {{ site.Params.author }}, a {{ lower site.Params.role }}. Notes on DevOps, Kubernetes, Raspberry Pis, VR and Minecraft servers, plus the occasional thought on work and life.</p>
       <div class="hero-links">
         <a class="btn primary" href="{{ "posts/" | relURL }}">Read the blog {{ partial "icon.html" (dict "name" "arrow") }}</a>
         <a class="btn" href="{{ "about/" | relURL }}">About me</a>
